@@ -49,9 +49,9 @@ In `tests/test_<module>.py`, with the helpers of `tests/`:
 ## 6. Verify
 
 ```bash
-uv run pytest --no-cov tests/test_<module>.py src/tracerax/_src/<module> tests/test_public_api.py tests/test_capabilities.py -v
+uv run pytest tests/test_<module>.py src/tracerax/_src/<module> tests/test_public_api.py tests/test_capabilities.py -v
 uv run poe capabilities
-uv run poe test-cov
+uv run poe test
 ```
 
 then the `pre-pr-check` skill.

@@ -153,6 +153,7 @@ class TestDiffusivities:
             fields.append(start + slope * mesh[-1 - column])
         return GriddedDiffusivity.fit(grids, fields, **options)
 
+    @pytest.mark.slow
     def test_a_gridded_linear_field_has_its_slope_as_the_drift(self) -> None:
         state = _cloud(20)
         diffusivity = self._gridded()
