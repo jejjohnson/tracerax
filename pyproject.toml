@@ -140,24 +140,27 @@ docstring-code-line-length = 72
 python-version = "3.12"
 
 [tool.pytest.ini_options]
+xfail_strict = true
 # `src/tracerax` is a testpath so that --doctest-modules collects the
 # ``Examples:`` blocks in every Google-style docstring. They are executable
 # documentation: if an example in the docs goes stale, CI fails.
 testpaths = ["tests", "src/tracerax"]
 # tests/ is importable from every test file, for the shared helpers there.
 pythonpath = ["tests"]
-# Test tiers (see "Test tiers" in AGENTS.md). CI runs every tier.
+# Test tiers (see "Test tiers" in AGENTS.md); ci.py selects one with -m.
 strict_markers = true
 markers = [
-    "slow: takes over ~1 s; deselect with -m 'not slow'",
-    "integration: end-to-end workflows, optional dependencies, external tools",
+    "docs: reads a README, a docs page, a notebook or a skill card",
+    "slow: correct but over the 5 s unit budget; runs after the merge",
+    "integration: an end-to-end workflow, or several stack libraries together; runs after the merge",
+    "validation: compares with a reference outside the repository; runs weekly",
 ]
-addopts = """\
-    --doctest-modules \
-    --cov=src/tracerax \
-    --cov-report=term-missing \
-    --cov-report=xml:coverage.xml\
-"""
+addopts = "--doctest-modules"
+
+# What this repository's CI does differently from the rest of the stack; the
+# options are listed in .github/scripts/ci.py.
+[tool.geostack.ci]
+sync = ["--group", "dev"]
 
 [tool.coverage.run]
 source = ["src/tracerax"]
@@ -252,16 +255,24 @@ cmd = "uv run --group typecheck ty check ${PKGROOT} ${TYPECHECK_EXTRA}"
 # --- Testing ----------------------------------------------------------------
 
 [tool.poe.tasks.test]
-help = "Run tests + doctests (no coverage, fast)"
-cmd = "uv run pytest -v -o addopts=--doctest-modules"
+help = "Run the unit tier: unmarked tests and doctests (no coverage)"
+cmd = "uv run --script .github/scripts/ci.py run unit"
 
-[tool.poe.tasks.test-cov]
-help = "Run tests with coverage and the 90 % gate (what CI runs)"
-cmd = "uv run pytest -v"
+[tool.poe.tasks.test-docs]
+help = "Run the docs tier: tests that read a README, a page or a notebook"
+cmd = "uv run --script .github/scripts/ci.py run docs"
+
+[tool.poe.tasks.test-extended]
+help = "Run the slow and integration tests (CI runs them after the merge)"
+cmd = "uv run --script .github/scripts/ci.py run extended"
+
+[tool.poe.tasks.test-all]
+help = "Run every tier, validation included"
+cmd = "uv run --script .github/scripts/ci.py run all"
 
 [tool.poe.tasks.check]
-help = "Everything CI checks: lint, format-check, typecheck, test-cov"
-sequence = ["lint", "format-check", "typecheck", "test-cov"]
+help = "Everything a pull request checks: lint, format-check, typecheck, the unit tier"
+sequence = ["lint", "format-check", "typecheck", "test"]
 
 # --- Pre-commit -------------------------------------------------------------
 
