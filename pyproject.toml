@@ -162,6 +162,11 @@ addopts = "--doctest-modules"
 [tool.geostack.ci]
 sync = ["--group", "dev"]
 
+# The unit tier is split over 2 runners, to keep a pull request under ten minutes.
+[[tool.geostack.ci.lanes]]
+name = "tests"
+shards = 2
+
 [tool.coverage.run]
 source = ["src/tracerax"]
 omit = ["tests/*"]
@@ -269,6 +274,10 @@ cmd = "uv run --script .github/scripts/ci.py run extended"
 [tool.poe.tasks.test-all]
 help = "Run every tier, validation included"
 cmd = "uv run --script .github/scripts/ci.py run all"
+
+[tool.poe.tasks.test-cov]
+help = "Run every test with a coverage report"
+cmd = "uv run pytest --cov --cov-report=term-missing"
 
 [tool.poe.tasks.check]
 help = "Everything a pull request checks: lint, format-check, typecheck, the unit tier"
