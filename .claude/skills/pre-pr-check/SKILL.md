@@ -13,16 +13,16 @@ Run from the repo root and fix what fails before committing. Report results hone
 uv run --group lint ruff check .          # entire repo: tests/, scripts/, notebook cells
 uv run --group lint ruff format --check .
 uv run poe typecheck                            # ty on src/tracerax and scripts (what CI runs)
-uv run poe test-cov                             # every test + doctests, with the 90 % coverage gate (what CI runs)
+uv run poe test                                 # the unit tier and doctests (what every PR runs)
 ```
 
-`uv run poe test` is the same suite without coverage, for quick iterations. For a part of the suite, pass `--no-cov` (a subset never reaches the gate): `uv run pytest --no-cov tests/<file>.py`.
+`uv run poe test` is the broadest run worth doing locally; the slow and integration tiers (`uv run poe test-extended`) run in CI after the merge. For a part of the suite: `uv run pytest tests/<file>.py`.
 
 ## When the public API changed
 
 ```bash
 uv run poe capabilities
-uv run pytest --no-cov tests/test_capabilities.py tests/test_public_api.py
+uv run pytest tests/test_capabilities.py tests/test_public_api.py
 ```
 
 …plus the API page (`docs/api/<module>.md`, a `nav` entry in `mkdocs.yml` for a new module) and the row in `docs/api/index.md`. `__all__` stays sorted; a new module joins `SUBMODULES` in `tests/test_public_api.py`.

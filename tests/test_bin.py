@@ -771,6 +771,7 @@ class TestConcentration:
             column(steady, cells), steady @ np.array([1.0, 2.0]), rtol=1e-14
         )
 
+    @pytest.mark.slow
     def test_gradients(self) -> None:
         state = with_turbulent_velocity(
             at_point(jnp.array([0.0, 0.0, 12.0]), 6), Homogeneous(), key=KEY

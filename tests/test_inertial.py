@@ -337,6 +337,7 @@ def test_the_slow_manifold_on_the_sphere() -> None:
     assert_matches_oracle(slow(0.0, lonlat), expected, rtol=1e-12)
 
 
+@pytest.mark.slow
 def test_the_slow_manifold_runs_on_the_sphere() -> None:
     """Under the sphere's step, where a neutral tracer goes with the water."""
     flow = SphereRotation(2.0 * np.pi / DAY, tilt=0.4)
@@ -401,6 +402,7 @@ def test_a_release_inside_a_step_is_its_own_shorter_step() -> None:
     assert_matches_oracle(result.velocity, two.velocity, rtol=1e-13)
 
 
+@pytest.mark.slow
 def test_a_masked_particle_is_unchanged_and_spoils_nothing() -> None:
     step = _inertial(600.0)
     state = at_point(START, 3)
@@ -430,6 +432,7 @@ def test_a_masked_particle_is_unchanged_and_spoils_nothing() -> None:
 # --- transforms, gradients and precision ------------------------------------
 
 
+@pytest.mark.slow
 def test_transforms_agree() -> None:
     def final(position: jax.Array, share: jax.Array) -> tuple[jax.Array, jax.Array]:
         step = _inertial(600.0, air_weight=share)
@@ -443,6 +446,7 @@ def test_transforms_agree() -> None:
     assert_traces(final, positions, jnp.array([0.0, 0.03, 0.1]), rtol=1e-11)
 
 
+@pytest.mark.slow
 def test_gradients_in_the_parameters_match_finite_differences() -> None:
     def final(parameters: dict[str, jax.Array]) -> jax.Array:
         # scaled, so that one finite-difference step fits the three

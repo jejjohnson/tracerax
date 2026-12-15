@@ -268,6 +268,7 @@ def test_one_trace_serves_every_start_time() -> None:
     assert len({float(value[0]) for value in values}) == 3
 
 
+@pytest.mark.slow
 def test_a_reverse_mode_gradient() -> None:
     def exponent(amplitude: jax.Array) -> jax.Array:
         return ftle(

@@ -137,7 +137,7 @@ Most rules here are tests, so CI tells you when one breaks. Read a test's docstr
 | `tests/test_import_isolation.py` | Importing every module loads no stack library but functax, integrix and their own dependencies |
 | `tests/test_harness.py` | Each closed form agrees with an independent evaluation, and the reference runs are what they say; the checks themselves are tested in pipekit-array |
 | `uv sync --locked` in every test job | `uv.lock` matches the pins in `pyproject.toml` |
-| `[tool.coverage.report] fail_under = 90` | Coverage of `src/tracerax` in every coverage-enabled run (CI, `uv run poe test-cov`) |
+| `[tool.coverage.report] fail_under = 90` | Coverage of `src/tracerax` in the unit tier's run in CI |
 | `strict_markers = true` | Only the registered markers (`slow`, `integration`) exist |
 | ruff (`select = E, F, I, UP, B, SIM, RUF`), ty | Lint (the whole repo), format, types on `src/tracerax` and `scripts` |
 
@@ -174,12 +174,14 @@ Always run Python tools through `uv run` (never the system Python); `git`, `ls` 
 ```bash
 uv run poe                  # list every task (they live in [tool.poe.tasks] in pyproject.toml)
 uv run poe install          # uv sync --all-groups + pre-commit hooks
-uv run poe test             # every test + doctests, no coverage (fast)
-uv run poe test-cov         # the same with coverage and the 90 % gate (what CI runs)
+uv run poe test             # the unit tier: unmarked tests and doctests, no coverage (the quick loop)
+uv run poe test-docs        # the docs tier: tests that read a README, a page or a notebook
+uv run poe test-extended    # the slow and integration tiers (CI runs them after the merge)
+uv run poe test-all         # every tier
 uv run poe lint             # ruff check .   (entire repo)
 uv run poe format           # ruff format . && ruff check --fix .
 uv run poe typecheck        # ty check src/tracerax scripts (what CI runs)
-uv run poe check            # lint + format-check + typecheck + test-cov (everything CI checks)
+uv run poe check            # lint + format-check + typecheck + the unit tier
 uv run poe capabilities     # regenerate docs/api/capabilities.md
 uv run poe docs             # build both docs halves into public/ and check every link
 uv run poe docs-check       # strict validation of both halves, no themed render
@@ -191,21 +193,30 @@ uv run poe build            # wheel + sdist into dist/
 
 Extra arguments after a task name are passed to its command (`uv run poe test tests/test_exceptions.py -k base`).
 
-`addopts` turns coverage on, and a partial run never reaches the 90 % gate, so pass `--no-cov` when running part of the suite:
+A partial run never reaches the coverage gate; `ci.py` passes `--no-cov` outside CI, and a plain `pytest` does not measure coverage:
 
 ```bash
-uv run pytest --no-cov tests/test_exceptions.py -v
+uv run pytest tests/test_exceptions.py -v
 ```
 
 ### Test tiers
 
-The markers are registered in `pyproject.toml` (`strict_markers = true`):
+The tiers, their names and the workflows are the same in every repository of the stack; the rules are in geostack's [testing strategy](https://github.com/jejjohnson/geostack/blob/main/docs/design/testing_strategy.md).
 
-- **Unmarked (fast):** unit tests and doctests, each well under a second.
-- **`@pytest.mark.slow`:** a test over ~1 s (a large sweep, a long fit). For a parametrised test, mark only the expensive cases (`pytest.param(..., marks=pytest.mark.slow)`).
-- **`@pytest.mark.integration`:** end-to-end workflows, optional dependencies, external tools.
+- **Unmarked (unit):** offline, deterministic, at most 5 s. The job summary lists every test over that, and CI fails one that takes over 10 s in a file the pull request changes. The margin is for slow runners and for compilation, which the first test to need a function pays for.
+- **`@pytest.mark.docs`:** reads a README, a docs page, a notebook or a skill card. A docs-only pull request runs only these, so CI fails an unmarked test that opens such a file.
+- **`@pytest.mark.slow`:** correct but over 5 s (a large sweep, a long fit). Make it smaller first. For a parametrised test, mark only the expensive cases (`pytest.param(..., marks=pytest.mark.slow)`).
+- **`@pytest.mark.integration`:** an end-to-end workflow, an optional dependency, or several stack libraries together.
+- **`@pytest.mark.validation`:** compares with a reference outside the repository: published numbers, data, another implementation.
 
-CI ("Tests", `ci.yml`) runs every tier with coverage on Python 3.12 and 3.13 (`uv run pytest -v`). Select the fast tier with `uv run pytest -m "not slow and not integration"`; when the slow tiers grow, give them a CI job of their own rather than dropping them.
+| Event | Tiers |
+|---|---|
+| Pull request | unit and docs, by what changed |
+| Pull request with the `ci:full` label | slow and integration too |
+| Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
+| Weekly (`full-tests.yml`) | all, on the lowest and the newest Python |
+
+Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`. A failure on main files an issue labelled `ci-failure`, and the next run that passes the same tests closes it. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
 
 ### Tests that assert on random draws
 
