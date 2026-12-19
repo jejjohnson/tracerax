@@ -440,7 +440,7 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Read more.** [The bottom of the valley](https://jejjohnson.github.io/argminax/tutorials/) on the minimisation.
 
-**Where it breaks.** Through a chaotic flow the gradient of an end position grows exponentially with the length of the run, so the misfit of a long backward search has many narrow valleys and a gradient method finds the nearest, not the best. A particle that leaves the domain stops depending on its start, and its gradient is zero from then on, so a search can stall at the edge.
+**Where it breaks.** Through a chaotic flow the gradient of an end position grows exponentially with the length of the run, so the misfit of a long backward search has many narrow valleys and a gradient method finds the nearest, not the best. A particle that leaves the domain is frozen where it left, but its position still depends on its start through that exit point, so its gradient is not zero; it no longer feels the flow, though, so later observations pull the source along the edge rather than through the flow, and a search can be drawn there.
 
 | # | Tutorial | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- |
@@ -477,12 +477,12 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 - choose between a histogram and cloud-in-cell, and estimate the noise;
 - turn a concentration into a column.
 
-**Symbols.** $n_j$ is the number of particles in cell $j$ and $H$ the matrix that reads the cells at the particles.
+**Symbols.** $m_p$ is the mass of particle $p$, $V_j$ the volume of cell $j$, $n_j$ the number of particles in cell $j$, $H$ the matrix that reads the cells at the particles and $\vect{d}$ the mass deposited in each cell.
 
 **Key equations**
 
 - The concentration: $c_j = \frac{1}{V_j} \sum_p m_p \mathbb{I}[\vect{x}_p \in j]$
-- A deposit as the transpose of a read: $\vect{c} = H^\top \vect{m}$, so $\sum_j c_j V_j = \sum_{p \text{ inside}} m_p$
+- A deposit as the transpose of a read: $\vect{d} = H^\top \vect{m}$ and $c_j = d_j / V_j$, so $\sum_j c_j V_j = \sum_{p \text{ inside}} m_p$
 - The relative noise of a count: $\sqrt{\mathrm{Var}(c_j)} / c_j \approx 1 / \sqrt{n_j}$
 
 **Under the hood.** [`Cells`](xref:api#tracerax.bin.Cells), [`deposit`](xref:api#tracerax.bin.deposit) with `kind="nearest"` or `"linear"`, [`concentration`](xref:api#tracerax.bin.concentration) and [`column`](xref:api#tracerax.bin.column); the deposit is a functax binning plan.
