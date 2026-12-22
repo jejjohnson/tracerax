@@ -1,6 +1,6 @@
 # Code Review Agent Instructions
 
-Standing instructions for **all** agents performing code reviews on this repository. Read "Reuse before you write", "The contracts" and "What enforces them" in [`AGENTS.md`](AGENTS.md) first; this file is the checklist and the report format. Most defects worth finding are a contract broken in a way the tests cannot see (a backward wind with the wrong sign, a key used twice, a particle dropped instead of masked, mass lost at a wall, a constant that promotes float32, a docstring that promises what the code does not do) or a re-implementation of something the package already has, not style.
+Standing instructions for **all** agents performing code reviews on this repository. Read "Reuse before you write" in [`AGENTS.md`](AGENTS.md), "The contracts" in [`.claude/rules/code.md`](.claude/rules/code.md) and "What enforces them" in [`.claude/rules/tests.md`](.claude/rules/tests.md) first; this file is the checklist and the report format. Most defects worth finding are a contract broken in a way the tests cannot see (a backward wind with the wrong sign, a key used twice, a particle dropped instead of masked, mass lost at a wall, a constant that promotes float32, a docstring that promises what the code does not do) or a re-implementation of something the package already has, not style.
 
 ---
 
@@ -10,13 +10,13 @@ Use the following command to get the diff for review:
 
 ```bash
 BASE_BRANCH="$(git rev-parse --verify main >/dev/null 2>&1 && echo main || echo master)"
-git --no-pager diff --no-prefix --unified=100000 --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
+git --no-pager diff --no-prefix --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
 ```
 
 If that fails (e.g. detached HEAD, shallow clone), fall back to:
 
 ```bash
-git --no-pager diff --no-prefix --unified=100000 --minimal "$BASE_BRANCH"...HEAD
+git --no-pager diff --no-prefix --minimal "$BASE_BRANCH"...HEAD
 ```
 
 ### Reading the diff
@@ -38,7 +38,7 @@ Skip anything ruff, ty or the tests already enforce (formatting, import order, `
 
 - Every function, class or module the diff **adds** has been checked against [`docs/api/capabilities.md`](docs/api/capabilities.md) and the private helpers in "Reuse before you write" in `AGENTS.md`. A re-implemented interpolation, binning or cell area functax has, or a solver, checkpointed scan or truncated scan integrix has, is a **High** finding, with the existing name to use.
 - No new runtime dependency without discussion; an optional one sits behind an extra and an in-function import that names the extra. `uv.lock` is updated with any dependency change.
-- Imports keep pointing one way (the module table in `AGENTS.md`); the library imports functax and integrix, and never geotoolz, pipekit, gaussx, kernellib or any model at runtime.
+- Imports keep pointing one way (the module table in `AGENTS.md`); the library imports functax, integrix, geophysix, pipekit-array and pipekit-ops, and never geotoolz, any other pipekit package, gaussx, kernellib or any model at runtime.
 - A rename or removal of a public name is a breaking change: the commit carries `!` and a `BREAKING CHANGE:` footer, and the name goes in the same commit. No deprecated alias is kept.
 
 ### 2. The contracts
@@ -64,10 +64,10 @@ Skip anything ruff, ty or the tests already enforce (formatting, import order, `
 
 ### 4. Tests
 
-- Each function has its four tests ("What enforces them" in `AGENTS.md`): an oracle, transforms, gradients and masks. The edges (no active particle, a release inside a step, a release after the end, a particle on a wall, a backward run) have their own.
+- Each function has its four tests ("What enforces them" in `.claude/rules/tests.md`): an oracle, transforms, gradients and masks. The edges (no active particle, a release inside a step, a release after the end, a particle on a wall, a backward run) have their own.
 - New code is covered (the 90 % gate is global, so a well-covered package can hide an untested module: look at the diff, not the total).
 - Randomness, if any, is seeded; a statistical assertion is bounded by the statistic's own sampling distribution, with the bound's source in a comment.
-- Tier markers right: unmarked under ~1 s, `slow` above, `integration` for end-to-end workflows and optional dependencies.
+- Tier markers right: unmarked at most 5 s, `docs` for a test that reads a README, a page or a notebook, `slow` above 5 s, `integration` for end-to-end workflows and optional dependencies.
 
 ### 5. Modern Python and dependencies
 
