@@ -5,11 +5,11 @@ description: Add a function or an Equinox module to a public module of the packa
 
 # Add a particle function
 
-Read "1. The conventions" and "2. Public functions and modules" under "The contracts" in `AGENTS.md` first; this is the step-by-step.
+Read "1. The conventions" and "2. Public functions and modules" under "The contracts" in `.claude/rules/code.md` first; this is the step-by-step.
 
 ## 1. Make sure it belongs here, and does not exist yet
 
-- Search `docs/api/capabilities.md` for it and its synonyms, and the "Reuse before you write" table in `AGENTS.md`.
+- Search `docs/api/capabilities.md` for it and its synonyms, and the "Reuse before you write" table in `.claude/rules/code.md`.
 - Is its state a set of positions carried forward in time, or does it analyse such positions? If not, it is not tracerax's: a scheme that discards its departure points is integrix's, interpolation and binning are functax's, closures and plume physics are plumax's.
 - A gap in functax or integrix is an issue there, not a function here.
 - A new way to move particles is a `ParticleStep` ([#16](https://github.com/jejjohnson/tracerax/issues/16)), run by the one loop ([#20](https://github.com/jejjohnson/tracerax/issues/20)), never a second loop.
