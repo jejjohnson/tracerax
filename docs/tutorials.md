@@ -25,75 +25,109 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Status.** *New* means the notebook has not been written; tracerax has no notebooks yet, so every row is new. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#gf-build-list) says what is missing. *Where it breaks* names one way the chapter's method misleads or fails, which its notebooks will show.
 
+(gf-levels-roles)=
+## Levels and roles
+
+The whole series is one sentence: **put particles in a flow, move them step by step, count where they are, and say which places the flow connects.** Every chapter opens one word of that sentence, and every notebook opens one word of its chapter. So each entry in the contents carries a level and a role, and a notebook also says what you call in it.
+
+**The level is how deep you have opened the method.** Level 1 runs all of it on one problem, which is what the capstones of [chapter 16](#gf-ch16) do. Level 2 opens one piece, and level 3 opens one piece of that.
+
+**The role is the job a piece does for the entry above it**, named as a part of speech after GeoStack's [role ladder](https://github.com/jejjohnson/geostack/blob/main/plugins/geostack/skills/role-ladder/SKILL.md).
+
+| Role | It answers | Chapters | Example |
+| --- | --- | --- | --- |
+| noun | what is it about? | [1](#gf-ch1), [2](#gf-ch2), [5](#gf-ch5) to [7](#gf-ch7), [13](#gf-ch13) | a cloud, a current, a barrier |
+| adjective | what is it like, and what does that allow? | [4](#gf-ch4) | round, so a step is a turn of a unit vector |
+| verb | what is done? | [3](#gf-ch3), [8](#gf-ch8) to [10](#gf-ch10), [14](#gf-ch14) | carry, differentiate, count, score |
+| adverb | how, and what could you swap? | inside the chapters | backward in time, with a longer step, with cloud-in-cell |
+| noun phrase | what holds the answer? | [11](#gf-ch11), [12](#gf-ch12), [15](#gf-ch15) | a footprint, a connectivity matrix |
+| sentence | what does the whole thing do? | [16](#gf-ch16) | a spill and a wind in, a beach out |
+
+The verb of [chapter 3](#gf-ch3) stays the same through all of Part II. `integrate` runs one loop, and chapters 4 to 7 only change the step that you give it, or the velocity inside it. So choosing a transport model is choosing that step, and Part III counts the particles whichever step moved them.
+
+**What you call is the main object you import, and its rung on the same ladder.** The two can differ because a role looks up at the chapter above it, whereas a rung stays with the object wherever it is used. [3.2](#gf-ch3) is an adverb (backward), but what you call is still `integrate`, an algorithm. A name with a dot belongs to the library in front of it.
+
+| Rung | What it is | Same word as |
+| --- | --- | --- |
+| structure | what the calls act on, such as a cloud of particles, a set of cells or a running count | noun |
+| primitive | one call on it | verb |
+| model | an object that holds meaning and state, such as a velocity or a step | noun phrase |
+| algorithm | a method over models, as one function | sentence |
+| setup | builds a structure once, beside the ladder | none |
+
+A dash means that the notebook needs new code (⚒). Where a notebook uses several objects, the column gives the one that carries its idea.
+
 (gf-contents)=
 ## Contents
 
+The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists, ○ it is still to be written.
+
 ```text
-Go with the flow (38)        ★ = core path, ⚒ = needs new code
+L1    sentence                Go with the flow (38)        ★ = core path, ⚒ = needs new code
 
-I · Particles and the flow that moves them                    tracerax.particles, tracerax.velocity
-  1  A cloud of particles
-     1.1 ★ A spill as particles: at a point, along a line, in a box, over hours
-     1.2   Masses, release times and the active flag
-  2  The velocity at a particle
-     2.1 ★ A current from a grid, each component on its own nodes
-     2.2 ★ Leeway: a current plus three per cent of the wind
-     2.3   A wind on its own clock                                           ⚒
-     2.4   Coasts: a velocity extended onto land, and particles that stop    ⚒
+                              I · Particles and the flow that moves them                    tracerax.particles, tracerax.velocity
+L2    noun                      1  A cloud of particles
+L3  ○ noun         setup           1.1 ★ A spill as particles: at a point, along a line, in a box, over hours
+L3  ○ noun         structure       1.2   Masses, release times and the active flag
+L2    noun                      2  The velocity at a particle
+L3  ○ noun         model           2.1 ★ A current from a grid, each component on its own nodes
+L3  ○ noun         model           2.2 ★ Leeway: a current plus three per cent of the wind
+L3  ○ adverb                       2.3   A wind on its own clock                                           ⚒
+L3  ○ noun                         2.4   Coasts: a velocity extended onto land, and particles that stop    ⚒
 
-II · Moving them                                              tracerax.advect
-  3  Following the current
-     3.1 ★ One loop for every step: forward in time, the trajectory, the domain
-     3.2 ★ Backward in time: where did this water come from?
-     3.3   Releases inside a step, the step size and the order
-  4  On the sphere
-     4.1 ★ Across the date line and over the pole, on unit vectors
-     4.2   Single precision on the sphere: why the steps must be long
-  5  Turbulence in the boundary layer
-     5.1 ★ A Langevin step and the well-mixed condition
-     5.2   Walls: the ground, the lid and any number of crossings
-  6  Diffusion at the sea surface
-     6.1 ★ A random displacement, and the drift that keeps a cloud uniform
-     6.2   A diffusivity read from a grid
-  7  Objects with inertia
-     7.1 ★ Sargassum rafts: the Maxey–Riley step for buoyant objects
-     7.2   The slow manifold: inertia without memory, and where it fails
-  8  Gradients through a run
-     8.1 ★ How far the landing point moves when the release or the windage moves
-     8.2   Find the source: a backward problem solved with gradients
+                              II · Moving them                                              tracerax.advect
+L2    verb                      3  Following the current
+L3  ○ verb         algorithm       3.1 ★ One loop for every step: forward in time, the trajectory, the domain
+L3  ○ adverb       algorithm       3.2 ★ Backward in time: where did this water come from?
+L3  ○ adverb       model           3.3   Releases inside a step, the step size and the order
+L2    adjective                 4  On the sphere
+L3  ○ adverb       model           4.1 ★ Across the date line and over the pole, on unit vectors
+L3  ○ adverb       model           4.2   Single precision on the sphere: why the steps must be long
+L2    noun                      5  Turbulence in the boundary layer
+L3  ○ noun         model           5.1 ★ A Langevin step and the well-mixed condition
+L3  ○ noun         structure       5.2   Walls: the ground, the lid and any number of crossings
+L2    noun                      6  Diffusion at the sea surface
+L3  ○ noun         model           6.1 ★ A random displacement, and the drift that keeps a cloud uniform
+L3  ○ noun         model           6.2   A diffusivity read from a grid
+L2    noun                      7  Objects with inertia
+L3  ○ noun         model           7.1 ★ Sargassum rafts: the Maxey–Riley step for buoyant objects
+L3  ○ adverb       model           7.2   The slow manifold: inertia without memory, and where it fails
+L2    verb                      8  Gradients through a run
+L3  ○ verb         algorithm       8.1 ★ How far the landing point moves when the release or the windage moves
+L3  ○ verb         algorithm       8.2   Find the source: a backward problem solved with gradients
 
-III · Counting them                                           tracerax.bin
-  9  From particles to concentrations
-     9.1 ★ Cells, deposits and a concentration map
-     9.2   How many particles: counting noise and cloud-in-cell
-     9.3   Columns: from a cloud in three dimensions to what a satellite sees
-  10 Sums without trajectories
-     10.1 ★ Residence in each cell, summed during the run
-     10.2   A continuous source from one puff
-     10.3   Your own accumulator
-  11 Footprints
-     11.1   A satellite pixel's surface footprint, from a backward run
+                              III · Counting them                                           tracerax.bin
+L2    verb                      9  From particles to concentrations
+L3  ○ verb         primitive       9.1 ★ Cells, deposits and a concentration map
+L3  ○ adverb       primitive       9.2   How many particles: counting noise and cloud-in-cell
+L3  ○ verb         primitive       9.3   Columns: from a cloud in three dimensions to what a satellite sees
+L2    verb                      10 Sums without trajectories
+L3  ○ verb         structure       10.1 ★ Residence in each cell, summed during the run
+L3  ○ adverb       primitive       10.2   A continuous source from one puff
+L3  ○ noun         structure       10.3   Your own accumulator
+L2    noun phrase               11 Footprints
+L3  ○ noun phrase  structure       11.1   A satellite pixel's surface footprint, from a backward run
 
-IV · Where it goes                                            tracerax.analysis, diagnostix
-  12 Regions and connectivity
-     12.1 ★ Larvae between reefs: the connectivity matrix
-     12.2 ★ Retention in a bay: the time spent in each region
-     12.3   Ending in a region, or ever visiting it
-  13 Transport barriers
-     13.1 ★ Ridges of the finite-time Lyapunov exponent: the walls the flow builds
-     13.2   Forward and backward: repelling and attracting ridges
-     13.3   On the sphere, over long windows
-  14 Scoring trajectories
-     14.1 ★ A simulated drifter against an observed one: separation and skill
-     14.2   Absolute and pair dispersion: from ballistic to diffusive
-  15 Trajectories as labelled data
-     15.1   Particles and times as an xarray Dataset, seeded and advected as operators  ⚒
+                              IV · Where it goes                                            tracerax.analysis, diagnostix
+L2    noun phrase               12 Regions and connectivity
+L3  ○ noun phrase  primitive       12.1 ★ Larvae between reefs: the connectivity matrix
+L3  ○ noun         structure       12.2 ★ Retention in a bay: the time spent in each region
+L3  ○ verb         primitive       12.3   Ending in a region, or ever visiting it
+L2    noun                      13 Transport barriers
+L3  ○ noun         primitive       13.1 ★ Ridges of the finite-time Lyapunov exponent: the walls the flow builds
+L3  ○ adverb       primitive       13.2   Forward and backward: repelling and attracting ridges
+L3  ○ adverb       primitive       13.3   On the sphere, over long windows
+L2    verb                      14 Scoring trajectories
+L3  ○ verb         primitive       14.1 ★ A simulated drifter against an observed one: separation and skill
+L3  ○ verb         primitive       14.2   Absolute and pair dispersion: from ballistic to diffusive
+L2    noun phrase               15 Trajectories as labelled data
+L3  ○ noun phrase                  15.1   Particles and times as an xarray Dataset, seeded and advected as operators  ⚒
 
-V · Capstones
-  16 Capstones
-     16.1 ★ An oil spill: an ensemble of winds, a concentration and where it beaches  ⚒
-     16.2 ★ A reef network: connectivity over ten years of currents
-     16.3   Where did the debris come from: backward runs and a gradient search
+                              V · Capstones
+L1    sentence                  16 Capstones
+L1  ○ sentence                     16.1 ★ An oil spill: an ensemble of winds, a concentration and where it beaches  ⚒
+L1  ○ sentence     primitive       16.2 ★ A reef network: connectivity over ten years of currents
+L1  ○ sentence     algorithm       16.3   Where did the debris come from: backward runs and a gradient search
 ```
 
 (gf-systems)=
@@ -166,6 +200,8 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 (gf-ch1)=
 ### 1 · A cloud of particles
 
+**Level 2 · noun.** The cloud of particles that everything else moves.
+
 **ELI5.** When a tanker leaks, the oil doesn't come out as one blob in one moment; it leaks from a point for hours, or spreads along the line the ship sailed. To follow it, you imagine it split into thousands of tiny pieces, each carrying a bit of the oil and each leaving the ship at its own time. Follow every piece, and together they show where the oil goes.
 
 **What it is.** The first notebook seeds a spill four ways: all at one point, spread along the track of a ship, scattered in a box, and released steadily over twelve hours. The second looks inside the particle state: the masses that add up to the spill, the release time of each particle, and the flag that turns a particle off when it leaves the domain.
@@ -191,13 +227,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A few thousand particles describe the middle of a cloud well and its edges badly: the rare particle that goes far is the one that reaches a beach, and with too few particles the forecast says the beach is safe. The number of particles is set by the smallest concentration that matters, not by the mass of the spill.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 1.1 ★ | A spill as particles: at a point, along a line, in a box, over hours | an oil spill | `at_point`, `along_line`, `in_box`, `release_times` | new |
-| 1.2 | Masses, release times and the active flag | an oil spill | `ParticleState`, masses that add up, release times, the active flag | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | A spill as particles: at a point, along a line, in a box, over hours | noun | `at_point` (setup) | an oil spill | `at_point`, `along_line`, `in_box`, `release_times` | new |
+| 1.2 | Masses, release times and the active flag | noun | `ParticleState` (structure) | an oil spill | `ParticleState`, masses that add up, release times, the active flag | new |
 
 (gf-ch2)=
 ### 2 · The velocity at a particle
+
+**Level 2 · noun.** What pushes each particle: the velocity where it is.
 
 **ELI5.** An ocean model stores its currents on a grid, like a list of arrows on squared paper, and a particle is almost never exactly on an arrow. So you work out the current at the particle from the nearest arrows around it. Something floating on the surface also feels the wind, a little, so you add a small share of the wind to the current. And near the coast the current must not push anything onto land.
 
@@ -226,12 +264,12 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** Reading the two components of a C-grid as if they sat at the cell centres shifts each by half a cell, and in a narrow boundary current that is the difference between inshore and offshore. Near a coast a linear read mixes the zero velocity on land with the current at sea, so particles slow down unrealistically as they approach the shore, which a slip coefficient is meant to control.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 2.1 ★ | A current from a grid, each component on its own nodes | a wind-driven gyre | `GriddedVelocity.fit`, `cgrid_grids`, staggered nodes | new |
-| 2.2 ★ | Leeway: a current plus three per cent of the wind | an oil spill | `WeightedSum`, windage, a gradient with respect to $\beta$ | new |
-| 2.3 | A wind on its own clock | a gas plume | a time shift, single precision far from the epoch | new ⚒ |
-| 2.4 | Coasts: a velocity extended onto land, and particles that stop | an oil spill | extension onto land, a slip coefficient, particles on land | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | A current from a grid, each component on its own nodes | noun | `GriddedVelocity` (model) | a wind-driven gyre | `GriddedVelocity.fit`, `cgrid_grids`, staggered nodes | new |
+| 2.2 ★ | Leeway: a current plus three per cent of the wind | noun | `WeightedSum` (model) | an oil spill | `WeightedSum`, windage, a gradient with respect to $\beta$ | new |
+| 2.3 | A wind on its own clock | adverb | — | a gas plume | a time shift, single precision far from the epoch | new ⚒ |
+| 2.4 | Coasts: a velocity extended onto land, and particles that stop | noun | — | an oil spill | extension onto land, a slip coefficient, particles on land | new ⚒ |
 
 (gf-part-2)=
 ## Part II · Moving them
@@ -251,6 +289,8 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 (gf-ch3)=
 ### 3 · Following the current
+
+**Level 2 · verb.** Carry the particles along.
 
 **ELI5.** To follow a piece of oil, you look at the current where it is, move it a little in that direction, look again, move it again, and so on, every few minutes. Run the same rule backwards and you can find where a piece of water came from. A careful way of taking each small move matters: look only at the start of each move and the piece drifts off course; look at a few points along the move and it stays on.
 
@@ -278,14 +318,16 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A backward run of a deterministic step undoes the forward run only where the flow is smooth at the scale of a step; in a strongly stretching flow, small errors grow along the way back and the particle returns somewhere else. A particle that crosses the edge of the data mid-step is evaluated outside it, and if the field is NaN there, its gradient is NaN too.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 3.1 ★ | One loop for every step: forward in time, the trajectory, the domain | an oil spill | `integrate`, `Deterministic`, `save_every`, `Box`, `Result` | new |
-| 3.2 ★ | Backward in time: where did this water come from? | a wind-driven gyre | a negative duration, where the water was a week ago | new |
-| 3.3 | Releases inside a step, the step size and the order | a wind-driven gyre | each particle's own duration, error against a fine run, RK orders | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | One loop for every step: forward in time, the trajectory, the domain | verb | `integrate` (algorithm) | an oil spill | `integrate`, `Deterministic`, `save_every`, `Box`, `Result` | new |
+| 3.2 ★ | Backward in time: where did this water come from? | adverb | `integrate` (algorithm) | a wind-driven gyre | a negative duration, where the water was a week ago | new |
+| 3.3 | Releases inside a step, the step size and the order | adverb | `Deterministic` (model) | a wind-driven gyre | each particle's own duration, error against a fine run, RK orders | new |
 
 (gf-ch4)=
 ### 4 · On the sphere
+
+**Level 2 · adjective.** The same motion, on a round Earth.
 
 **ELI5.** Maps of the Earth stretch near the poles and cut the world at a line in the Pacific. A piece of ice drifting near the North Pole, or a buoy crossing that line, confuses any rule that moves it on a flat map. Moving it on the globe itself, as an arrow from the centre of the Earth, has no edges and no stretch.
 
@@ -311,13 +353,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** In single precision a step that moves a particle only a few metres is lost in the rounding of longitude and latitude, and the rounding is biased the same way every step, so a slow drift is underestimated, and a very slow one does not move at all. Long steps or double precision fix it; short steps make it worse.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 4.1 ★ | Across the date line and over the pole, on unit vectors | surface drifters | `DeterministicSphere`, unit vectors, `earth` | new |
-| 4.2 | Single precision on the sphere: why the steps must be long | surface drifters | rounding per step, a bias that adds up, float64 | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | Across the date line and over the pole, on unit vectors | adverb | `DeterministicSphere` (model) | surface drifters | `DeterministicSphere`, unit vectors, `earth` | new |
+| 4.2 | Single precision on the sphere: why the steps must be long | adverb | `DeterministicSphere` (model) | surface drifters | rounding per step, a bias that adds up, float64 | new |
 
 (gf-ch5)=
 ### 5 · Turbulence in the boundary layer
+
+**Level 2 · noun.** What the turbulence of the air adds to each step.
 
 **ELI5.** Smoke from a chimney doesn't follow the wind in a straight line; gusts and swirls throw it up and down, and it spreads into a growing cloud. Each puff remembers its last gust for a little while, then gets a new one. Near the ground the gusts are weaker than higher up, and the smoke can't go through the ground or, often, through the lid of warm air above. Getting this right means a cloud that is evenly spread stays evenly spread.
 
@@ -344,13 +388,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** Reflection keeps a cloud well mixed only where the turbulence is uniform near the wall; where $\sigma_w$ changes sharply at the ground, perfect reflection piles particles up or empties the layer, and a step longer than $\tau_L$ near the ground makes it worse. The test is the one the second notebook runs: a uniform cloud must stay uniform.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 5.1 ★ | A Langevin step and the well-mixed condition | a gas plume | `Langevin`, `TurbulenceModel`, $\sigma_w(z)$, $\tau_L(z)$, the drift term | new |
-| 5.2 | Walls: the ground, the lid and any number of crossings | a gas plume | `Walls`, folding, a uniform cloud that stays uniform | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | A Langevin step and the well-mixed condition | noun | `Langevin` (model) | a gas plume | `Langevin`, `TurbulenceModel`, $\sigma_w(z)$, $\tau_L(z)$, the drift term | new |
+| 5.2 | Walls: the ground, the lid and any number of crossings | noun | `Walls` (structure) | a gas plume | `Walls`, folding, a uniform cloud that stays uniform | new |
 
 (gf-ch6)=
 ### 6 · Diffusion at the sea surface
+
+**Level 2 · noun.** What the eddies too small to see add to each step.
 
 **ELI5.** A drop of ink in a stream is carried along and spreads out at the same time, because small swirls too small to see push each bit of ink a little at random. At the sea surface the swirls are stronger in some places than others. If you push each bit at random by more where the swirls are stronger, the ink drifts away from the strong places and gathers where they are weak, unless you also nudge it the right way.
 
@@ -376,13 +422,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A diffusivity stands in for every motion smaller than the grid, so it depends on the grid: the same value is too much on a fine grid that resolves the eddies and too little on a coarse one. A diffusivity read linearly from a grid has a derivative that jumps between cells, and the drift term jumps with it.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 6.1 ★ | A random displacement, and the drift that keeps a cloud uniform | an oil spill | `RandomDisplacement`, `ConstantDiffusivity`, the drift $\partial K / \partial x$ | new |
-| 6.2 | A diffusivity read from a grid | an oil spill | `GriddedDiffusivity`, a piled-up cloud without the drift | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | A random displacement, and the drift that keeps a cloud uniform | noun | `RandomDisplacement` (model) | an oil spill | `RandomDisplacement`, `ConstantDiffusivity`, the drift $\partial K / \partial x$ | new |
+| 6.2 | A diffusivity read from a grid | noun | `GriddedDiffusivity` (model) | an oil spill | `GriddedDiffusivity`, a piled-up cloud without the drift | new |
 
 (gf-ch7)=
 ### 7 · Objects with inertia
+
+**Level 2 · noun.** Objects that don't quite follow the water.
 
 **ELI5.** A raft of seaweed is not a drop of water. It is heavier and bigger than the water around it, so it lags behind when the current turns, slides outward in a swirl like a car going round a bend, and feels the wind. Over weeks, rafts collect in some places and not others, which is why beaches far apart get very different amounts of seaweed.
 
@@ -409,13 +457,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** The slow manifold holds only after a time long against $\tau$ and while $\tau$ is small against the time scales of the flow; a raft released into a fast-changing flow, or a large object with a long $\tau$, is not on the manifold and the shortcut moves it wrongly. The equation also needs the water's acceleration and vorticity, so a velocity read linearly, whose derivatives jump at cell edges, gives an object that jolts at every edge.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 7.1 ★ | Sargassum rafts: the Maxey–Riley step for buoyant objects | sargassum rafts | `Inertial`, $\tau$, buoyancy, clustering in eddies | new |
-| 7.2 | The slow manifold: inertia without memory, and where it fails | sargassum rafts | `SlowManifold`, the order in $\tau$, cubic reads | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | Sargassum rafts: the Maxey–Riley step for buoyant objects | noun | `Inertial` (model) | sargassum rafts | `Inertial`, $\tau$, buoyancy, clustering in eddies | new |
+| 7.2 | The slow manifold: inertia without memory, and where it fails | adverb | `SlowManifold` (model) | sargassum rafts | `SlowManifold`, the order in $\tau$, cubic reads | new |
 
 (gf-ch8)=
 ### 8 · Gradients through a run
+
+**Level 2 · verb.** Differentiate the run.
 
 **ELI5.** If the spill had started a kilometre further north, or the wind had pushed the oil a little harder, where would it have landed? You could run the forecast again for every small change, but the computer can work out, in one go, how much each starting choice moves the landing point. Turned around, the same trick finds where a piece of debris must have started to end up where it was found.
 
@@ -442,10 +492,10 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** Through a chaotic flow the gradient of an end position grows exponentially with the length of the run, so the misfit of a long backward search has many narrow valleys and a gradient method finds the nearest, not the best. A particle that leaves the domain is frozen where it left, but its position still depends on its start through that exit point, so its gradient is not zero; it no longer feels the flow, though, so later observations pull the source along the edge rather than through the flow, and a search can be drawn there.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 8.1 ★ | How far the landing point moves when the release or the windage moves | an oil spill | `jax.jacfwd`, `jax.grad`, a check against small changes | new |
-| 8.2 | Find the source: a backward problem solved with gradients | an oil spill | a misfit, `adjoint`, checkpointed and truncated runs | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8.1 ★ | How far the landing point moves when the release or the windage moves | verb | `integrate` (algorithm) | an oil spill | `jax.jacfwd`, `jax.grad`, a check against small changes | new |
+| 8.2 | Find the source: a backward problem solved with gradients | verb | `integrate` (algorithm) | an oil spill | a misfit, `adjoint`, checkpointed and truncated runs | new |
 
 (gf-part-3)=
 ## Part III · Counting them
@@ -464,6 +514,8 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 (gf-ch9)=
 ### 9 · From particles to concentrations
+
+**Level 2 · verb.** Count the particles into cells.
 
 **ELI5.** Lay a grid of squares over the sea and count the pieces of oil in each square, weighted by how much oil each piece carries; divide by the size of the square and you have how thick the oil is there. With few pieces, the count jumps from square to square by chance, so you need enough pieces, or a gentler way of sharing each piece between neighbouring squares. A satellite looking down sees the total from top to bottom, not each layer.
 
@@ -491,14 +543,16 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A concentration from particles is noisy where it matters most, at the thin edges of a plume, and refining the grid makes each cell's count smaller and the noise larger. A cell size and a particle count are chosen together, and a smooth-looking map from few particles is usually a map from cells too coarse to see the plume's shape.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 9.1 ★ | Cells, deposits and a concentration map | an oil spill | `Cells`, `deposit`, `concentration`, mass kept at the walls | new |
-| 9.2 | How many particles: counting noise and cloud-in-cell | an oil spill | `"nearest"` and `"linear"`, noise against $N$ | new |
-| 9.3 | Columns: from a cloud in three dimensions to what a satellite sees | a gas plume | `column`, a vertical sum | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | Cells, deposits and a concentration map | verb | `concentration` (primitive) | an oil spill | `Cells`, `deposit`, `concentration`, mass kept at the walls | new |
+| 9.2 | How many particles: counting noise and cloud-in-cell | adverb | `deposit` (primitive) | an oil spill | `"nearest"` and `"linear"`, noise against $N$ | new |
+| 9.3 | Columns: from a cloud in three dimensions to what a satellite sees | verb | `column` (primitive) | a gas plume | `column`, a vertical sum | new |
 
 (gf-ch10)=
 ### 10 · Sums without trajectories
+
+**Level 2 · verb.** Count during the run, without keeping the paths.
 
 **ELI5.** To know how long water stays in each part of a bay, you could write down where every piece is at every minute and add it up afterwards, but that fills a library. Instead, each piece adds the minute it just spent to a running total for the square it is in, and you keep only the totals. A chimney that smokes all day is like many single puffs one after another, so one puff's totals tell you the whole day's smoke.
 
@@ -525,14 +579,16 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A steady concentration from one puff needs a steady velocity and a run long enough for every particle to leave the cells; in a wind that turns during the day, the puff released at noon and the puff released at midnight go different ways, and one puff's residence describes neither.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 10.1 ★ | Residence in each cell, summed during the run | a bay | `Residence`, `accumulate`, no trajectory stored | new |
-| 10.2 | A continuous source from one puff | a gas plume | `steady_concentration`, puffs superposed | new |
-| 10.3 | Your own accumulator | a bay | the `Accumulator` protocol, `init` and `update` | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.1 ★ | Residence in each cell, summed during the run | verb | `Residence` (structure) | a bay | `Residence`, `accumulate`, no trajectory stored | new |
+| 10.2 | A continuous source from one puff | adverb | `steady_concentration` (primitive) | a gas plume | `steady_concentration`, puffs superposed | new |
+| 10.3 | Your own accumulator | noun | `Accumulator` (structure) | a bay | the `Accumulator` protocol, `init` and `update` | new |
 
 (gf-ch11)=
 ### 11 · Footprints
+
+**Level 2 · noun phrase.** One pixel and all the ground it saw, held in one map.
 
 **ELI5.** A satellite sees extra gas over one spot and you want to know where it came from. Instead of releasing particles from every possible source and waiting to see which reach the spot, you release them from the spot and run time backwards: wherever the backward particles linger near the ground is where a source would have been seen. That map of "where could it have come from" is the footprint.
 
@@ -558,9 +614,9 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** A backward Langevin run is the adjoint of the forward one only when the turbulence satisfies the well-mixed condition and the air density is accounted for; with a closure that violates it, the forward and backward answers to the same question disagree.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 11.1 | A satellite pixel's surface footprint, from a backward run | a gas plume | a backward run, residence near the ground, sensitivity | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11.1 | A satellite pixel's surface footprint, from a backward run | noun phrase | `Residence` (structure) | a gas plume | a backward run, residence near the ground, sensitivity | new |
 
 (gf-part-4)=
 ## Part IV · Where it goes
@@ -579,6 +635,8 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 (gf-ch12)=
 ### 12 · Regions and connectivity
+
+**Level 2 · noun phrase.** Who sends particles to whom, held in one matrix.
 
 **ELI5.** Baby corals drift for days before they settle, and whether a damaged reef recovers depends on which other reefs send it babies. Release many pretend babies from every reef, let the currents carry them, and count how many from each reef arrive at each other reef. The table of counts says which reefs feed which, and which ones are on their own.
 
@@ -606,14 +664,16 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** Connectivity is piecewise constant in the positions, so it has no useful gradient: a small change to the currents moves no particle across a region's edge until it moves many, and the matrix jumps. A connectivity from one year of currents describes that year; reefs that are connected only in some years look isolated or linked depending on the year chosen.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 12.1 ★ | Larvae between reefs: the connectivity matrix | coral reefs | `Regions`, `connectivity`, rows and their sums | new |
-| 12.2 ★ | Retention in a bay: the time spent in each region | a bay | `RegionTime`, residence time of a region | new |
-| 12.3 | Ending in a region, or ever visiting it | coral reefs | `visited_connectivity`, passing over a reef | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | Larvae between reefs: the connectivity matrix | noun phrase | `connectivity` (primitive) | coral reefs | `Regions`, `connectivity`, rows and their sums | new |
+| 12.2 ★ | Retention in a bay: the time spent in each region | noun | `RegionTime` (structure) | a bay | `RegionTime`, residence time of a region | new |
+| 12.3 | Ending in a region, or ever visiting it | verb | `visited_connectivity` (primitive) | coral reefs | `visited_connectivity`, passing over a reef | new |
 
 (gf-ch13)=
 ### 13 · Transport barriers
+
+**Level 2 · noun.** The lines that water doesn't cross.
 
 **ELI5.** Two leaves dropped side by side in a stream can stay together for a long way, or be torn apart in a moment, depending on where you drop them. The places where neighbours are torn apart fastest form lines in the water, and those lines act like invisible walls: things on one side stay on that side. Finding the walls tells you where a spill can and cannot go.
 
@@ -641,14 +701,16 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** An FTLE ridge marks fast separation, which is not always a barrier: a strong shear along a jet gives a ridge that particles cross freely. The field also depends on the window, and a window shorter than the time it takes to cross an eddy shows ridges that a longer window would not.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 13.1 ★ | Ridges of the finite-time Lyapunov exponent: the walls the flow builds | a wind-driven gyre | `ftle`, forward mode, Cauchy–Green, ridges | new |
-| 13.2 | Forward and backward: repelling and attracting ridges | a wind-driven gyre | the sign of the duration, attracting and repelling lines | new |
-| 13.3 | On the sphere, over long windows | surface drifters | `earth`, `n_windows`, renormalised products | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13.1 ★ | Ridges of the finite-time Lyapunov exponent: the walls the flow builds | noun | `ftle` (primitive) | a wind-driven gyre | `ftle`, forward mode, Cauchy–Green, ridges | new |
+| 13.2 | Forward and backward: repelling and attracting ridges | adverb | `ftle` (primitive) | a wind-driven gyre | the sign of the duration, attracting and repelling lines | new |
+| 13.3 | On the sphere, over long windows | adverb | `ftle` (primitive) | surface drifters | `earth`, `n_windows`, renormalised products | new |
 
 (gf-ch14)=
 ### 14 · Scoring trajectories
+
+**Level 2 · verb.** Compare a run with what was observed.
 
 **ELI5.** To know whether a drift forecast is any good, you throw real buoys in the water, forecast where they will go, and see how far off you were. Being 10 km off after a day means more in a calm sea than in a fast current, so the error is compared with how far the buoy travelled. A cloud of buoys also spreads out over time, quickly at first and then more slowly, and the rate tells you what kind of mixing the sea is doing.
 
@@ -674,13 +736,15 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** The skill score depends on its tolerance and on the length of the comparison, so two published skills are comparable only with the same settings. A drifter forecast can score well because it moved little in a slow region, and a separation averaged over many drifters hides the few that went the wrong way, which are often the ones that mattered.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 14.1 ★ | A simulated drifter against an observed one: separation and skill | surface drifters | `separation`, `cumulative_separation`, `trajectory_skill` | new |
-| 14.2 | Absolute and pair dispersion: from ballistic to diffusive | surface drifters | `absolute_dispersion`, `pair_dispersion`, $T_L$ | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14.1 ★ | A simulated drifter against an observed one: separation and skill | verb | `diagnostix.trajectories.trajectory_skill` (primitive) | surface drifters | `separation`, `cumulative_separation`, `trajectory_skill` | new |
+| 14.2 | Absolute and pair dispersion: from ballistic to diffusive | verb | `diagnostix.trajectories.absolute_dispersion` (primitive) | surface drifters | `absolute_dispersion`, `pair_dispersion`, $T_L$ | new |
 
 (gf-ch15)=
 ### 15 · Trajectories as labelled data
+
+**Level 2 · noun phrase.** A run with its names, held in one dataset.
 
 **ELI5.** A list of positions means little without saying which particle and which time each one is. Storing trajectories in a table with named sides (particle along one, time along the other) and the units written on it lets them be saved, plotted, compared with real buoys and handed to other tools without mistakes.
 
@@ -705,9 +769,9 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** Particles that are released late or leave the domain early have positions only for part of the run, so a rectangular particle-by-time Dataset is full of gaps that a careless mean treats as zeros or drops silently.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 15.1 | Particles and times as an xarray Dataset, seeded and advected as operators | surface drifters | dims of particle and time, xrops operators | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 15.1 | Particles and times as an xarray Dataset, seeded and advected as operators | noun phrase | — | surface drifters | dims of particle and time, xrops operators | new ⚒ |
 
 (gf-part-5)=
 ## Part V · Capstones
@@ -725,6 +789,8 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 (gf-ch16)=
 ### 16 · Capstones
+
+**Level 1 · sentence.** The whole method, on three real questions.
 
 **ELI5.** When a ship leaks oil, the coast guard needs to know within hours where it will come ashore, and the weather forecast itself is uncertain. When a reef is damaged, managers need to know which other reefs will reseed it, in a typical year and in a bad one. When debris washes up, investigators want to know where it went into the water. Each question is answered by many runs, not one.
 
@@ -751,11 +817,11 @@ $\mathbb{E}$ is an expectation, $\langle \cdot \rangle$ a mean over particles, $
 
 **Where it breaks.** An ensemble covers only the uncertainty it was built from: an ensemble of winds with one current says nothing about the current's error, and a ten-year connectivity says nothing about a year unlike any of the ten. The probabilities are of the model, given its forcings, not of the sea.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 16.1 ★ | An oil spill: an ensemble of winds, a concentration and where it beaches | an oil spill | an ensemble of winds, `vmap`, the chance of beaching | new ⚒ |
-| 16.2 ★ | A reef network: connectivity over ten years of currents | coral reefs | a run per year, robust and occasional links | new |
-| 16.3 | Where did the debris come from: backward runs and a gradient search | surface drifters | backward runs, a misfit, a gradient search | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16.1 ★ | An oil spill: an ensemble of winds, a concentration and where it beaches | sentence | — | an oil spill | an ensemble of winds, `vmap`, the chance of beaching | new ⚒ |
+| 16.2 ★ | A reef network: connectivity over ten years of currents | sentence | `connectivity` (primitive) | coral reefs | a run per year, robust and occasional links | new |
+| 16.3 | Where did the debris come from: backward runs and a gradient search | sentence | `integrate` (algorithm) | surface drifters | backward runs, a misfit, a gradient search | new |
 
 ## What this page leaves out
 
