@@ -14,6 +14,7 @@ import pytest
 from _reference import reference_values
 from functax.geometry import Axis, Points, RectilinearGrid
 from functax.interp import Cubic, Linear, Policies
+from jaxtyping import TypeCheckError
 from pipekit_array.testing import (
     assert_grad_matches_fd,
     assert_matches_oracle,
@@ -21,10 +22,13 @@ from pipekit_array.testing import (
 )
 
 from tracerax import ValidationError
+from tracerax.advect import Deterministic, integrate
+from tracerax.particles import at_point
 from tracerax.velocity import (
     GriddedVelocity,
     WeightedSum,
     cgrid_grids,
+    time_shifted,
     uniform,
     uniform_in_space,
 )
@@ -411,3 +415,74 @@ class TestWeightedSum:
             # β ← β + (Jᵀ J)⁻¹ Jᵀ r
             windage = windage + jnp.vdot(slope, residual) / jnp.vdot(slope, slope)
         assert_matches_oracle(windage, truth, rtol=0.0, atol=1e-10)
+
+
+class TestTimeShifted:
+    # a wind that turns over an hour, on a clock of Unix-epoch seconds
+    EPOCH = 1.7e9
+
+    def _turning(self, epoch: float) -> Any:
+        def wind(t: Any) -> Any:
+            phase = (t - epoch) / 3600.0
+            return jnp.stack([3.0 * jnp.cos(phase), 3.0 * jnp.sin(phase)])
+
+        return uniform_in_space(wind)
+
+    @pytest.mark.parametrize("t", [20.0, jnp.array([0.0, 10.0, 20.0])])
+    def test_reads_the_velocity_at_the_offset_plus_the_time(self, t: Any) -> None:
+        velocity, position = _gridded_2d(), jnp.array([[1.0, 2.0], [30, 9], [70, 50]])
+        shifted = time_shifted(velocity, 60.0)
+        np.testing.assert_array_equal(
+            shifted(t, position), velocity(60.0 + t, position)
+        )
+
+    def test_a_run_from_zero_equals_the_run_from_the_offset(self) -> None:
+        wind = self._turning(self.EPOCH)
+        start = jnp.array([10.0, 5.0])
+        run = {"duration": -600.0, "step_size": 5.0}
+        direct = integrate(
+            at_point(start, 2, release_time=self.EPOCH),
+            Deterministic(wind),
+            t0=self.EPOCH,
+            **run,
+        )
+        shifted = integrate(
+            at_point(start, 2),
+            Deterministic(time_shifted(wind, self.EPOCH)),
+            t0=0.0,
+            **run,
+        )
+        assert not bool(jnp.any(direct.state.position == start))
+        np.testing.assert_array_equal(shifted.state.position, direct.state.position)
+
+    def test_a_float32_run_starts_where_the_direct_one_is_refused(self) -> None:
+        wind = self._turning(self.EPOCH)
+        state = at_point(jnp.zeros(2, jnp.float32), 1)
+        run = {"duration": 60.0, "step_size": 5.0}
+        with pytest.raises(ValidationError, match="time_shifted"):
+            integrate(state, Deterministic(wind), t0=self.EPOCH, **run)
+        result = integrate(
+            state, Deterministic(time_shifted(wind, self.EPOCH)), t0=0.0, **run
+        )
+        assert result.state.position.dtype == jnp.float32
+        assert bool(jnp.all(jnp.isfinite(result.state.position)))
+
+    def test_gradient_reaches_the_offset(self) -> None:
+        velocity, position = _gridded_2d(Cubic()), jnp.array([[31.0, 22.0]])
+
+        def speed(offset: Any) -> Any:
+            return jnp.sum(time_shifted(velocity, offset)(5.0, position) ** 2)
+
+        assert_grad_matches_fd(speed, jnp.asarray(43.0))
+
+    def test_transforms_agree(self) -> None:
+        velocity, position = _gridded_2d(), jnp.array([[31.0, 22.0]])
+        assert_traces(
+            lambda offset: time_shifted(velocity, offset)(5.0, position),
+            jnp.array([0.0, 20.0, 50.0]),
+        )
+
+    def test_refuses_an_offset_per_particle(self) -> None:
+        # the import hook's type checker refuses it before the function does
+        with pytest.raises((TypeCheckError, ValidationError), match="'offset'"):
+            time_shifted(uniform(jnp.ones(2)), jnp.zeros(3))

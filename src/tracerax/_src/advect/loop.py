@@ -126,7 +126,8 @@ def check_epoch(values: Any, name: str, step_size: float, dtype: Any) -> None:
         raise ValidationError(
             f"'{name}' is too far from its epoch: {dtype} resolves {spacing:.3g} s at "
             f"{largest:.6g} s, and 'step_size' is {step_size:g} s; count times from "
-            "an epoch near the run"
+            "an epoch near the run (tracerax.velocity.time_shifted reads a velocity "
+            "on another clock)"
         )
 
 

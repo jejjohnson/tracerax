@@ -156,7 +156,7 @@ result = integrate(
 )
 ```
 
-- **Time.** `duration` and `step_size` are static and `t0` may be traced, so one compiled run serves every start time. Inside a run times are offsets from `t0`. In float32, count times from an epoch near the run: float32 resolves 128 s at Unix-epoch seconds, and the loop raises when a concrete time is too coarse for the step.
+- **Time.** `duration` and `step_size` are static and `t0` may be traced, so one compiled run serves every start time. Inside a run times are offsets from `t0`. In float32, count times from an epoch near the run: float32 resolves 128 s at Unix-epoch seconds, and the loop raises when a concrete time is too coarse for the step. A velocity that keeps its own clock is read through `tracerax.velocity.time_shifted(velocity, offset)`, so the run can start at 0.
 - **Releases** are exact, also inside a step, because every particle has its own duration.
 - **Noise** is drawn from one key, or passed in, one array per step: negate it for antithetic pairs, keep it for common random numbers.
 - **Sums.** An `Accumulator` is called after every step with the state and how long each particle moved, so a run of thousands of steps stores sums and no trajectory.
