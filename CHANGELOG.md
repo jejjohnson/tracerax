@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jejjohnson/tracerax/compare/v0.2.1...v0.2.2) (2026-12-24)
+
+
+### Features
+
+* **velocity:** add time_shifted ([#100](https://github.com/jejjohnson/tracerax/issues/100)) ([7fdac9f](https://github.com/jejjohnson/tracerax/commit/7fdac9f652db19df4c4818d9454cca18298ecd0c)), refs [#62](https://github.com/jejjohnson/tracerax/issues/62)
+
 ## [0.2.1](https://github.com/jejjohnson/tracerax/compare/v0.2.0...v0.2.1) (2026-11-28)
 
 
