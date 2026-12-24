@@ -15,7 +15,7 @@ The public API is the set of public modules below; private code lives in `src/tr
 | `_typing.py` | The `ScalarLike` type alias | now |
 | `exceptions.py` | `TraceraxError` and its subclass `ValidationError` (also a `ValueError`) | now |
 | `particles` | The particle state, the `ParticleStep` protocol, seeding at points, along lines and over boxes | now |
-| `velocity` | Velocities at particles: uniform, gridded through functax, weighted sums | now |
+| `velocity` | Velocities at particles: uniform, gridded through functax, weighted sums, shifted in time | now |
 | `advect` | The deterministic step, on the plane and on the sphere, the Langevin, random-displacement and inertial steps, the `TurbulenceModel` and `Diffusivity` protocols, the walls, the domain, and the loop that runs any step | now |
 | `bin` | Cells from edges, deposits, the residence accumulator, concentrations | now |
 | `analysis` | Residence times and connectivity of labelled regions, FTLE | now |
