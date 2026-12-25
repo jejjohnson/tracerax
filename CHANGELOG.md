@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/jejjohnson/tracerax/compare/v0.2.2...v0.2.3) (2026-12-25)
+
+
+### Features
+
+* **analysis:** the time in each region of a saved or observed path ([#103](https://github.com/jejjohnson/tracerax/issues/103)) ([effbce7](https://github.com/jejjohnson/tracerax/commit/effbce710104f32edd889d10bf8930b1fe44e45c)), refs [#102](https://github.com/jejjohnson/tracerax/issues/102)
+
 ## [0.2.2](https://github.com/jejjohnson/tracerax/compare/v0.2.1...v0.2.2) (2026-12-24)
 
 
