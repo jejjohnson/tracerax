@@ -36,8 +36,20 @@ residence_time = result.accumulated[:, 0].mean()
 exchange = connectivity(state.position, result.state.position, regions)
 ```
 
+A drifter that was observed, or a run that is already saved, has no loop to sum in. `region_time` gives the same total from its path. A real track has gaps, where a position is NaN, and an interval counts only when both its ends are known:
+
+```python
+from tracerax.analysis import region_time
+
+days = 86_400.0 * jnp.arange(4.0)
+path = jnp.array([[500.0, 1e3], [900.0, 1e3], [jnp.nan, jnp.nan], [3_000.0, 1e3]])
+time = region_time(path[:, None], days, regions)  # one day in the lagoon
+```
+
+The path of a run also holds where a particle waits for its release and where it stopped. Set those positions to NaN, or that time counts too.
+
 - **The time is right to one step** per crossing: a step's whole duration goes to the region the particle is in after it.
-- **`visited_connectivity`** counts every region a particle has spent time in, from the total of a `RegionTime`, and not only the one it ends in. The start is not a visit: a particle must be in its region after the first step.
+- **`visited_connectivity`** counts every region a particle has spent time in, from the total of a `RegionTime` or a `region_time`, and not only the one it ends in. For a path with gaps, pass `after_gaps=True` to `region_time`: a particle seen after a gap has then visited. The start is not a visit: a particle must be in its region after the first step.
 - **Rows.** A row sums to less than one when particles end outside every region. A region without particles has a row of NaN.
 - **Gradients.** All of these are piecewise constant in the positions, so their gradient is zero.
 - **On the sphere** the cells are in degrees and the longitudes of a run are in [−180°, 180°), so give the edges in that range. Cells are half open, so a particle released at 180° is in none (release it at −180°), and one at the north pole is in the last cell only when its edge is above 90°.

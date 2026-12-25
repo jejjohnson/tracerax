@@ -7,6 +7,7 @@ from tracerax._src.analysis.regions import (
     Regions,
     RegionTime,
     connectivity,
+    region_time,
     visited_connectivity,
 )
 
@@ -16,5 +17,6 @@ __all__ = [
     "Regions",
     "connectivity",
     "ftle",
+    "region_time",
     "visited_connectivity",
 ]

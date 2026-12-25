@@ -41,7 +41,7 @@ Each foundation brings a rule. Breaking one runs fine on your machine and fails 
 | A `where` on the result of a field read at a masked particle | `pipekit_array.arrays.stand_in` before the read and `choose` (`tracerax._src.advect.masks`) after it |
 | The time and the mean velocity at the start of a stochastic step | `mean_at_start` (`tracerax._src.advect.masks`) |
 | A second loop for a new kind of particle | a `ParticleStep`; the one loop, `tracerax.advect.integrate`, runs any of them |
-| A sum over a run, a histogram inside a scan | an `Accumulator` (`tracerax.advect`); for the time spent in cells, `Residence` (`tracerax.bin`), and by each particle in labelled regions, `RegionTime` (`tracerax.analysis`) |
+| A sum over a run, a histogram inside a scan | an `Accumulator` (`tracerax.advect`); for the time spent in cells, `Residence` (`tracerax.bin`), and by each particle in labelled regions, `RegionTime` (`tracerax.analysis`), or `region_time` for a path that is already saved |
 | `ceil(T / dt)` and a shorter last step | `integrix.march.count_steps`, `step_lengths` |
 | A reflection at a wall, a modulo fold | `Walls` (`tracerax.advect`) |
 | A turbulence closure, a mixing-length profile | plumax's; here it is an argument |
