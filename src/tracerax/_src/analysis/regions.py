@@ -33,6 +33,7 @@ __all__ = [
     "RegionTime",
     "Regions",
     "connectivity",
+    "region_time",
     "visited_connectivity",
 ]
 
@@ -215,6 +216,97 @@ class RegionTime(eqx.Module):
         return total.at[particle, region].add(spent.astype(total.dtype))
 
 
+def region_time(
+    trajectory: Float[Array, "save particle axis"],
+    offsets: Float[Array, " save"],
+    regions: Regions,
+    *,
+    after_gaps: bool = False,
+) -> Float[Array, "particle region"]:
+    """The time each particle of a saved or observed path spends in each region.
+
+    τ_{p,i} = ∑ₖ |t_k − t_{k−1}| 1[x_p(t_{k−1}) and x_p(t_k) known] 1[L(x_p(t_k)) = i]
+
+    It is the total of a `RegionTime` that saw a run at the saved times only, and so
+    right to one save per crossing. A real drifter has no run to sum over, and it has
+    gaps: an interval counts when the positions at both its ends are known. For a run
+    too long to save, accumulate a `RegionTime` instead.
+
+    A path does not say when a particle was moving. A run saves where a particle waits
+    for its release and where it stopped, and that time would count: set those
+    positions to NaN first.
+
+    Args:
+        trajectory: x_p(t_k), as the ``trajectory`` of `tracerax.advect.integrate`,
+            with the columns of the cells. A position with a NaN is not known.
+        offsets: t_k, the times of the positions [s], in increasing order, or in
+            decreasing order for a backward run.
+        regions: The regions.
+        after_gaps: Count an interval when the position at its end is known, whatever
+            its start. The sum is then no residence time, but it is positive wherever
+            a particle was seen after the first save, which is what
+            `visited_connectivity` asks. Static.
+
+    Returns:
+        τ [s], in the dtype of the edges.
+
+    Raises:
+        ValidationError: If there is not one offset per save, or concrete offsets are
+            not in order.
+        EquinoxRuntimeError: If traced offsets are not in order.
+
+    Examples:
+        A drifter that is not heard of at 20 s:
+
+        >>> import jax.numpy as jnp
+        >>> from tracerax.analysis import Regions, region_time
+        >>> from tracerax.bin import Cells
+        >>> cells = Cells(([0.0, 10.0, 30.0], [0.0, 1.0]))
+        >>> regions = Regions(cells, jnp.array([[0], [1]]), n_regions=2)
+        >>> x = jnp.array([1.0, 5.0, jnp.nan, 15.0, 20.0])
+        >>> path = jnp.stack([x, jnp.full(5, 0.5)], axis=-1)[:, None]
+        >>> offsets = jnp.array([0.0, 10.0, 20.0, 30.0, 40.0])
+        >>> region_time(path, offsets, regions).tolist()
+        [[10.0, 10.0]]
+        >>> region_time(path, offsets, regions, after_gaps=True).tolist()
+        [[10.0, 20.0]]
+    """
+    n_saves, n_particles = trajectory.shape[:2]
+    if offsets.shape != (n_saves,):
+        raise ValidationError(
+            f"'offsets' must have one entry per save, ({n_saves},), "
+            f"got shape {offsets.shape}"
+        )
+    # on the host when they are concrete, so that jit adds no callback
+    xp = np if is_concrete(offsets) else jnp
+    steps: Any = xp.diff(xp.asarray(offsets))
+    ordered = xp.all(steps >= 0.0) | xp.all(steps <= 0.0)
+    offsets = check_values(
+        offsets, ~ordered, "'offsets' must be in order", error=ValidationError
+    )
+
+    # --- where each particle is at the end of each interval ---
+    known = einx.all("save particle [axis]", jnp.isfinite(trajectory))
+    # one read of every position is faster than a read per save
+    flat = einx.id("save particle axis -> (save particle) axis", trajectory)
+    label = einx.id(
+        "(save particle) -> save particle", regions.at(flat), particle=n_particles
+    )
+    counted = known & (label >= 0)
+    if not after_gaps:
+        counted = counted & jnp.concatenate([known[:1], known[:-1]])
+
+    # --- sum the intervals ---
+    dtype = jnp.result_type(*regions.cells.edges)
+    # |t_k − t_{k−1}|, and 0 for the first save, which ends no interval
+    length = jnp.abs(jnp.diff(offsets, prepend=offsets[:1])).astype(dtype)
+    # an interval that does not count adds 0 to region 0
+    spent = einx.multiply("save, save particle -> save particle", length, counted)
+    region = jnp.where(counted, label, 0)
+    total = jnp.zeros((n_particles, regions.n_regions), dtype)
+    return total.at[jnp.arange(n_particles), region].add(spent)
+
+
 def _fractions(
     released: Float[Array, "particle region"], reached: Float[Array, "particle region"]
 ) -> Float[Array, "region region"]:
@@ -312,10 +404,10 @@ def visited_connectivity(
     """The fraction of the particles of each region that ever visit each region.
 
     C_ij = (1/N_i) ∑_{p ∈ i} 1[τ_{p,j} > 0], with τ the total of a `RegionTime`
-    of the run. A particle may visit several regions, so a row may sum to more
-    than one. A `RegionTime` sums where particles are after each step, so the
-    start itself is not a visit: a particle that leaves its region in the first
-    step has not visited it.
+    of the run, or the `region_time` of its path. A particle may visit several
+    regions, so a row may sum to more than one. A `RegionTime` sums where particles
+    are after each step, so the start itself is not a visit: a particle that leaves
+    its region in the first step has not visited it.
 
     Args:
         start: x(t₀), where each particle was released.

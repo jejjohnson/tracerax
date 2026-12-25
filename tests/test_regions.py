@@ -22,7 +22,13 @@ from tracerax.advect import (
     Walls,
     integrate,
 )
-from tracerax.analysis import Regions, RegionTime, connectivity, visited_connectivity
+from tracerax.analysis import (
+    Regions,
+    RegionTime,
+    connectivity,
+    region_time,
+    visited_connectivity,
+)
 from tracerax.bin import Cells
 from tracerax.particles import ParticleState, at_point, in_box
 from tracerax.velocity import uniform
@@ -256,6 +262,111 @@ class TestRegionTime:
 
         positions = jnp.stack([_scattered(5), _scattered(5, jax.random.key(1))])
         assert_traces(total, positions)
+
+
+class TestRegionTimeOfAPath:
+    def _path(self) -> tuple[jax.Array, jax.Array]:
+        """Uneven times, and positions with gaps, (save, particle, axis)."""
+        offsets = jnp.array([0.0, 1.0, 1.5, 4.0, 4.0, 9.0, 11.0])
+        path = _scattered(7 * 30).reshape(7, 30, 2)
+        lost = jax.random.uniform(jax.random.key(1), (7, 30)) < 0.2
+        return path.at[..., 0].set(jnp.where(lost, jnp.nan, path[..., 0])), offsets
+
+    @pytest.mark.parametrize("after_gaps", [False, True])
+    def test_it_matches_a_loop(self, after_gaps: bool) -> None:
+        path, offsets = self._path()
+        known = np.isfinite(np.asarray(path)).all(axis=-1)
+        expected = np.zeros((30, 3))
+        for k in range(1, 7):
+            label = _label_by_hand(path[k])
+            for p in range(30):
+                seen = known[k, p] and (after_gaps or known[k - 1, p])
+                if seen and label[p] >= 0:
+                    expected[p, label[p]] += float(offsets[k] - offsets[k - 1])
+        found = region_time(path, offsets, REGIONS, after_gaps=after_gaps)
+        assert_matches_oracle(found, expected, rtol=1e-14)
+
+    @pytest.mark.parametrize("duration", [5.25, -5.25])
+    def test_it_is_the_accumulator_when_every_step_is_saved(
+        self, duration: float
+    ) -> None:
+        """Forward and backward, with a shorter step at one end."""
+        result = integrate(
+            in_box(jnp.zeros(2), jnp.array([9.0, 3.0]), 20, key=KEY),
+            Deterministic(uniform(jnp.array([0.4, 0.1]))),
+            t0=0.0,
+            duration=duration,
+            step_size=0.5,
+            accumulate=RegionTime(REGIONS, n_particles=20),
+            save_every=1,
+        )
+        found = region_time(result.trajectory, result.offsets, REGIONS)
+        assert found.sum() > 0.0
+        assert_matches_oracle(found, result.accumulated, rtol=1e-13, atol=1e-13)
+
+    def test_a_wait_and_a_stop_count_unless_they_are_nan(self) -> None:
+        """Released at 0, 1 s and never; the first two leave the domain at x = 2."""
+        released = jnp.array([0.0, 1.0, 100.0])
+        state = at_point(jnp.array([0.5, 0.5]), 3)
+        state = eqx.tree_at(lambda s: s.release_time, state, released)
+        result = integrate(
+            state,
+            Deterministic(uniform(jnp.array([1.0, 0.0]))),
+            t0=0.0,
+            duration=6.0,
+            step_size=0.25,
+            domain=Box([0.0, 0.0], [2.0, 2.0]),
+            accumulate=RegionTime(REGIONS, n_particles=3),
+            save_every=1,
+        )
+        path, offsets = result.trajectory, result.offsets
+        waits = offsets[:, None] < released
+        moving = ~waits & (path[..., 0] < 2.0)
+        cut = jnp.where(moving[..., None], path, jnp.nan)
+        found = region_time(cut, offsets, REGIONS)
+        assert_matches_oracle(found, result.accumulated, rtol=1e-14)
+        # as saved, every particle is somewhere for the whole run
+        whole = region_time(path, offsets, REGIONS).sum(axis=1)
+        assert_matches_oracle(whole, np.full(3, 6.0), rtol=1e-14)
+
+    def test_one_save_has_no_time(self) -> None:
+        found = region_time(_scattered(5)[None], jnp.zeros(1), REGIONS)
+        assert_matches_oracle(found, np.zeros((5, 3)), rtol=0.0)
+
+    def test_transforms_and_precision(self) -> None:
+        path, offsets = self._path()
+        paths = jnp.stack([path, path[:, ::-1]])
+        times = jnp.stack([offsets, 2.0 * offsets])
+        assert_traces(lambda x, t: region_time(x, t, REGIONS), paths, times)
+        # every time here is exact in float32
+        single = region_time(
+            path.astype(jnp.float32), offsets.astype(jnp.float32), REGIONS
+        )
+        assert_matches_oracle(single, region_time(path, offsets, REGIONS), rtol=0.0)
+
+    def test_the_gradient_in_the_times_is_finite_beside_a_gap(self) -> None:
+        path, _ = self._path()
+        steps = jnp.array([1.0, 0.5, 2.5, 1.0, 5.0, 2.0])
+
+        def total(steps: jax.Array) -> jax.Array:
+            ends = jnp.concatenate([jnp.zeros(1), jnp.cumsum(steps)])
+            return region_time(path, ends, REGIONS).sum()
+
+        # each interval counts once per particle that is seen at both its ends
+        labels = np.stack([_label_by_hand(at) for at in path[1:]])
+        known = np.isfinite(np.asarray(path)).all(axis=-1)
+        counted = (labels >= 0) & known[1:] & known[:-1]
+        assert_matches_oracle(jax.grad(total)(steps), counted.sum(axis=1), rtol=1e-14)
+
+    def test_invalid(self) -> None:
+        path, offsets = self._path()
+        with pytest.raises(ValidationError, match="one entry per save"):
+            inspect.unwrap(region_time)(path, offsets[:3], REGIONS)
+        for wrong in (offsets.at[3].set(0.0), offsets.at[3].set(jnp.nan)):
+            with pytest.raises(ValidationError, match="in order"):
+                region_time(path, wrong, REGIONS)
+            with pytest.raises(RuntimeError, match="in order"):
+                jax.jit(lambda t: region_time(path, t, REGIONS))(wrong)
 
 
 class TestConnectivity:
